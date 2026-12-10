@@ -7,13 +7,14 @@ Study notes and hands-on practice for the Certified Kubernetes Application Devel
 - [Lesson 2 — Container runtimes](notes/02-container-runtimes.md)
 - [Lesson 3 — Application Design and Build](notes/03-application-design-and-build.md)
 - [Lesson 4 — Deployment Configuration](notes/04-deployment-configuration.md)
+- [Lesson 5 — Kubernetes Security](notes/05-security.md)
 - [Labs](labs/)
 - [Hands-on lab — Deployment basics](labs/deployment/deployment-basics/README.md)
 - [Mock exams](mock-exams/)
 
 ## Current session
 
-Study ConfigMaps, Secrets, and persistent volumes, then try the configuration and storage lab on the practice cluster.
+Study the three stages of API access, then test RBAC and Pod Security Admission on Minikube.
 
 ## Practice environment
 

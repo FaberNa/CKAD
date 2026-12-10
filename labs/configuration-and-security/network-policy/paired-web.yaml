@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: paired-web
+  labels:
+    app: paired-web
+spec:
+  serviceAccountName: secret-access-sa
+  automountServiceAccountToken: false
+  securityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+  containers:
+    - name: webserver
+      image: nginxinc/nginx-unprivileged:1.28-alpine
+      ports:
+        - containerPort: 8080
+    - name: busy
+      image: busybox:1.37
+      command: ["sleep", "3600"]
