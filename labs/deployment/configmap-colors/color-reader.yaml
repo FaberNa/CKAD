@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: color-reader
+spec:
+  containers:
+    - name: reader
+      image: busybox:1.37
+      command:
+        - /bin/sh
+        - -c
+        - |
+          echo "Text color: $TEXT_COLOR"
+          printf 'Favorite color: '
+          cat /etc/colors/favorite
+          sleep 3600
+      env:
+        - name: TEXT_COLOR
+          valueFrom:
+            configMapKeyRef:
+              name: colors
+              key: text
+      volumeMounts:
+        - name: color-files
+          mountPath: /etc/colors
+          readOnly: true
+  volumes:
+    - name: color-files
+      configMap:
+        name: colors
+        items:
+          - key: favorite
+            path: favorite
+          - key: black
+            path: black

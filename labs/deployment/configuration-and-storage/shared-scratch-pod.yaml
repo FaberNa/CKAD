@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: example-a
+spec:
+  containers:
+    - name: alphacont
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: sharevol
+          mountPath: /alphadir
+    - name: betacont
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: sharevol
+          mountPath: /betadir
+  volumes:
+    - name: sharevol
+      emptyDir: {}

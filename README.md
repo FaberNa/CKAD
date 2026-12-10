@@ -6,13 +6,14 @@ Study notes and hands-on practice for the Certified Kubernetes Application Devel
 - [Introduction to Kubernetes](notes/01-kubernetes-origins.md)
 - [Lesson 2 — Container runtimes](notes/02-container-runtimes.md)
 - [Lesson 3 — Application Design and Build](notes/03-application-design-and-build.md)
+- [Lesson 4 — Deployment Configuration](notes/04-deployment-configuration.md)
 - [Labs](labs/)
 - [Hands-on lab — Deployment basics](labs/deployment/deployment-basics/README.md)
 - [Mock exams](mock-exams/)
 
 ## Current session
 
-Start Application Design and Build by comparing workloads and running a one-off Job.
+Study ConfigMaps, Secrets, and persistent volumes, then try the configuration and storage lab on the practice cluster.
 
 ## Practice environment
 
