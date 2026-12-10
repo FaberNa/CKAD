@@ -91,11 +91,76 @@ Use `kubectl logs` to inspect a container's logs. Centralized logging requires a
 
 A Pod is the smallest deployable unit in Kubernetes. It contains one or more containers that run together on the same node. They share the Pod's network namespace and IP address, so they can talk to each other over `localhost`. Containers can also share a volume by mounting it in each container. A Pod often runs a single application container. A multi-container Pod might run an application alongside a helper that ships its logs.
 
+### Container health probes
+
+| Probe | Question | What happens when it fails? |
+| --- | --- | --- |
+| Readiness | Can the container receive traffic now? | Kubernetes marks the Pod unready. Services normally stop sending it new traffic. |
+| Liveness | Is the container healthy enough to keep running? | At the failure threshold, the kubelet stops the container and restarts it according to the restart policy. The Pod itself remains. |
+| Startup | Has the application finished starting? | While startup is pending, the kubelet holds off on the liveness and readiness probes for that container. At the failure threshold, it stops the container and follows the restart policy. |
+
+The kubelet performs these checks on individual containers. A readiness failure alone leaves the container running so it can become ready again.
+
+### Multi-container Pod patterns
+
+Containers in a Pod share the network namespace and can reach each other over `localhost`. Each container can mount a shared volume at its own path and with its own access mode. Decide who writes each file, use separate directories, or coordinate writes in the application. A shared mount alone provides no coordination between writers.
+
+| Pattern | Role | Example |
+| --- | --- | --- |
+| Sidecar | Supports the primary app throughout its lifetime | A helper ships logs from a shared directory |
+| Ambassador | Proxies network calls on behalf of the app | The app calls a localhost proxy that forwards connections to a remote database |
+| Adapter | Transforms the app's output for another system | A helper converts custom metrics to a format a monitoring system can scrape |
+
+These are architectural roles. Kubernetes also supports a native sidecar lifecycle through an init container with `restartPolicy: Always`. Containers in the same Pod are placed and scaled together, so group them when they need to share a lifecycle, network, or storage. A helper has its own filesystem and process namespace by default.
+
 ## Services
 
 A Service gives clients a stable way to reach a group of Pods. A typical Service selects its backend Pods by label. As Pods are replaced and their IP addresses change, clients keep using the same Service DNS name. A `ClusterIP` Service provides access from inside the cluster.
 
 For example, three web Pods can each listen on port `8080` and carry the label `app=web`. A Service named `web` can select that label and map its port `80` to target port `8080`. Another Pod in the same namespace can send a request to `http://web:80`. Kubernetes forwards the traffic to an eligible backend Pod.
+
+### Networking paths
+
+| Traffic path | What provides connectivity | Example |
+| --- | --- | --- |
+| Container to container in one Pod | The containers share a network namespace and can use `localhost`. | A helper calls the app on `localhost:8080`. |
+| Pod to Pod | The cluster's pod network, usually configured by a CNI plugin, routes traffic between Pod IPs across nodes, subject to network policy. A `ClusterIP` Service adds a stable name and IP for changing backends. | The Online Boutique frontend calls the cart Service by name. |
+| Outside to inside | A `NodePort` exposes a port on the nodes. A `LoadBalancer` Service requires a load balancer implementation. For HTTP(S), an Ingress resource and its controller can route requests by host or path to Services. | A browser reaches the frontend through an Ingress route. |
+| Inside to outside | The cluster network provides outbound connectivity, subject to routing, DNS, and egress policies. A mesh such as Istio can optionally manage this traffic. | A Pod calls an external HTTPS API. |
+
+[Kubernetes networking model](https://kubernetes.io/docs/concepts/services-networking/)
+
+### Container Network Interface (CNI)
+
+CNI is a standard interface that lets the container runtime call networking plugins. After the scheduler assigns a Pod to a node, the kubelet asks the runtime to set up the Pod. The runtime calls the configured CNI plugins to connect the Pod's network namespace and set up networking before its application containers start. A `kubeadm` cluster needs a Pod network add-on, such as Calico, Flannel, or Cilium. [kubeadm cluster setup](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/)
+
+The lesson's bridge configuration describes how to connect Pods to a Linux bridge on one node.
+
+| Field | Role |
+| --- | --- |
+| `cniVersion: 1.0.0` | Selects the CNI specification version for this configuration. |
+| `name: mynet` | Names the network. |
+| `type: bridge`, `bridge: cni0` | Connects the Pod's virtual Ethernet interface to the node's `cni0` bridge. |
+| `isGateway: true` | Assigns the bridge an IP so it can act as a gateway for connected Pods. |
+| `ipam.type: host-local`, `subnet: 10.22.0.0/16` | Allocates Pod IPs from that subnet and tracks allocations on this node. |
+| `routes: 0.0.0.0/0` | Adds a default IPv4 route through the gateway. |
+| `ipMasq: true` | Enables source masquerading for traffic leaving the bridge network. |
+
+In a multi-node cluster, the networking solution also needs to coordinate IP allocation across nodes and provide routing between them. The bridge and host-local IPAM example covers the local node. [CNI bridge plugin](https://www.cni.dev/plugins/current/main/bridge/) · [Host-local IPAM](https://www.cni.dev/plugins/current/ipam/host-local/)
+
+### Pod-to-Pod communication across nodes
+
+CNI defines how the runtime invokes networking plugins. The bridge example connects Pods on one node. A cluster networking solution such as Flannel can also provide connectivity between nodes. The Kubernetes network model expects Pods to reach other Pods directly by Pod IP across nodes without address translation, subject to network policies. Namespaces scope API objects, so Pods can also reach across namespaces when policy allows it.
+
+For example, Pod A (`10.244.1.5`) on node 1 sends a packet to Pod B (`10.244.2.8`) on node 2. With native routing, the network routes the packet to node 2 using the destination Pod subnet. With a VXLAN overlay, node 1 wraps the original packet in an outer packet addressed to node 2. Node 2 removes the outer header and delivers the original packet. The inner packet retains both Pod IPs. Adding an outer header is encapsulation. NAT rewrites addresses.
+
+A Service provides a stable address when backend Pod IPs change. For example, a Pod in `prod` can call the `cart` Service in `dev` as `cart.dev` when policy allows it. [Kubernetes networking model](https://kubernetes.io/docs/concepts/services-networking/)
+
+### Services, controllers, and Operators
+
+In an Online Boutique example, a frontend sends requests to a cart service. The Kubernetes **Service** provides a stable DNS name for reaching the cart Pods. The built-in **EndpointSlice controller** keeps track of the backend endpoints for Services with selectors. A hypothetical **Operator** for the cart's backing datastore could watch a custom resource and configure replication or backups.
+
+Go-based controllers often use an **informer** to watch API objects and cache their state. Event handlers typically enqueue an object key, and a worker reads the latest state and reconciles it. Shared informers let multiple handlers reuse a watch and cache within a process. A deletion can trigger reconciliation, for example when a deleted child Pod needs to be replaced.
 
 ## Controllers and reconciliation
 
@@ -160,3 +225,6 @@ A **kubeconfig context** selects a cluster, a user, and an optional default name
 16. Once a Pod has a node assignment, what does the kubelet do before asking the runtime to start its containers?
 17. What happens when a readiness probe fails? How does that differ from a failed liveness probe?
 18. Why should a client use the Service name instead of a backend Pod's IP address?
+19. Which layer lets two Pods communicate directly, and what does a ClusterIP Service add?
+20. What does the bridge plugin connect, and why is host-local IPAM alone insufficient for a multi-node cluster?
+21. In a VXLAN overlay, why does the outer packet use node IPs while the inner packet keeps the Pod IPs?

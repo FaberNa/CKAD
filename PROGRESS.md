@@ -10,12 +10,13 @@ Mark an introductory topic **Complete** when you can answer its review questions
 | [Kubernetes terminology](notes/01-kubernetes-origins.md#pods) | In progress | Review workload types, scheduling rules, and namespace policies |
 | [Control plane components](notes/01-kubernetes-origins.md#control-plane-components) | In progress | Explain how the controller manager reconciles state and distinguish a container restart from a Pod replacement |
 | [Worker node components](notes/01-kubernetes-origins.md#worker-node-components) | In progress | Trace what the kubelet does after a Pod is assigned to its node |
+| [Lesson 2 — Container runtimes](notes/02-container-runtimes.md) | In progress | Explain CRI and OCI, then identify the runtime on the practice cluster |
 
 ## Exam domains
 
 | Domain | Weight | Status |
 | --- | --- | --- |
-| [Application Design and Build](labs/design-and-build/) | 20% | Not started |
+| [Application Design and Build](notes/03-application-design-and-build.md) | 20% | In progress |
 | [Application Deployment](labs/deployment/) | 20% | Not started |
 | [Application Observability and Maintenance](labs/observability/) | 15% | Not started |
 | [Application Environment, Configuration and Security](labs/configuration-and-security/) | 25% | Not started |
@@ -27,4 +28,6 @@ Mark an introductory topic **Complete** when you can answer its review questions
 
 | Objective | Status | Last attempt | Duration | Next step |
 | --- | --- | --- | --- | --- |
+| [Run a one-off Job](notes/03-application-design-and-build.md#first-exercise) | Not started | — | — | Wait for completion and inspect the Job logs |
+| [Create, inspect, and scale a Deployment](labs/deployment/deployment-basics/README.md) | Not started | — | — | Compare a Deployment-managed Pod with a standalone Pod |
 | [Roll out and roll back a Deployment](labs/deployment/rolling-update/README.md) | Not started | — | — | Set up the practice cluster and run the lab when you reach Deployments |
