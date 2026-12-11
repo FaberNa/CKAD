@@ -18,7 +18,7 @@ Mark an introductory topic **Complete** when you can answer its review questions
 | --- | --- | --- |
 | [Application Design and Build](notes/03-application-design-and-build.md) | 20% | In progress |
 | [Application Deployment](notes/04-deployment-configuration.md) | 20% | In progress |
-| [Application Observability and Maintenance](labs/observability/) | 15% | Not started |
+| [Application Observability and Maintenance](notes/07-troubleshooting-applications.md) | 15% | In progress |
 | [Application Environment, Configuration and Security](notes/05-security.md) | 25% | In progress |
 | [Services and Networking](notes/06-expose-applications.md) | 20% | In progress |
 
@@ -37,5 +37,6 @@ Mark an introductory topic **Complete** when you can answer its review questions
 | [Lab 6.4 — Default-deny ingress and egress](labs/configuration-and-security/network-policy/README.md#lab-64--default-deny-ingress-and-egress) | Not started | — | — | Compare blocked Pod-to-Pod traffic with working localhost traffic |
 | [Expose a web app with Services](labs/services-and-networking/expose-applications/README.md) | Not started | — | — | Compare internal, node, load balancer, and DNS alias access |
 | [Lab 7.1 — Expose a Service](labs/services-and-networking/expose-applications/README.md#lab-71--expose-a-service) | Not started | — | — | Verify that a Service selects the labeled Pod and responds to a client |
+| [Diagnose and fix an image pull failure](labs/observability/image-pull/README.md) | Not started | — | — | Find the error in Pod events, fix the image, and verify the replacement starts |
 | [Create, inspect, and scale a Deployment](labs/deployment/deployment-basics/README.md) | Not started | — | — | Compare a Deployment-managed Pod with a standalone Pod |
 | [Roll out and roll back a Deployment](labs/deployment/rolling-update/README.md) | Not started | — | — | Set up the practice cluster and run the lab when you reach Deployments |

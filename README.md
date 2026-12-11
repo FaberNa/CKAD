@@ -9,13 +9,14 @@ Study notes and hands-on practice for the Certified Kubernetes Application Devel
 - [Lesson 4 — Deployment Configuration](notes/04-deployment-configuration.md)
 - [Lesson 5 — Kubernetes Security](notes/05-security.md)
 - [Lesson 6 — Expose Applications](notes/06-expose-applications.md)
+- [Lesson 7 — Troubleshooting Applications](notes/07-troubleshooting-applications.md)
 - [Labs](labs/)
 - [Hands-on lab — Deployment basics](labs/deployment/deployment-basics/README.md)
 - [Mock exams](mock-exams/)
 
 ## Current session
 
-Compare Kubernetes Service types and trace how an ingress controller routes HTTP traffic.
+Diagnose a failed image pull and verify recovery on the practice cluster.
 
 ## Practice environment
 
