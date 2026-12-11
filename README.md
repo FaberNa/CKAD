@@ -8,13 +8,14 @@ Study notes and hands-on practice for the Certified Kubernetes Application Devel
 - [Lesson 3 — Application Design and Build](notes/03-application-design-and-build.md)
 - [Lesson 4 — Deployment Configuration](notes/04-deployment-configuration.md)
 - [Lesson 5 — Kubernetes Security](notes/05-security.md)
+- [Lesson 6 — Expose Applications](notes/06-expose-applications.md)
 - [Labs](labs/)
 - [Hands-on lab — Deployment basics](labs/deployment/deployment-basics/README.md)
 - [Mock exams](mock-exams/)
 
 ## Current session
 
-Study the three stages of API access, then test RBAC and Pod Security Admission on Minikube.
+Compare Kubernetes Service types and trace how an ingress controller routes HTTP traffic.
 
 ## Practice environment
 
